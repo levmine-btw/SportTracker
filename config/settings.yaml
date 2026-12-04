@@ -1,0 +1,27 @@
+data_dir: data
+time_zone: Europe/Moscow
+lookback_days: 90
+overlap_days: 7
+check_interval_hours: 2
+max_attempts: 3
+retry_minutes: 20
+defer_auto_on_battery: true
+request_timeout: 12
+search:
+  queries_per_scan: 12
+  results_per_query: 6
+  backends: [bing, duckduckgo]
+  proxy_mapped_hosts: [www.armwrestling.ru, armwrestling.ru, streetlifting.ru, www.streetlifting.ru, wsf-federation.ru, www.wsf-federation.ru, armpodolsk.ru, armrestle.ru]
+  ddgs_enabled: true
+  vk_enabled: false
+  vk_api_version: '5.199'
+  source_pages: 20
+analysis:
+  ollama_enabled: false
+  ollama_url: http://127.0.0.1:11434
+  model: qwen3:8b
+  model_context: 4096
+  model_timeout: 90
+  budget_per_scan: 12
+  ocr_enabled: false
+  tesseract: tesseract

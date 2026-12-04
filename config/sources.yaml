@@ -1,0 +1,20 @@
+- url: https://www.armwrestling.ru/
+  name: Всероссийская федерация армрестлинга
+  sports: [armwrestling]
+  kind: web
+  local_ai: false
+- url: https://streetlifting.ru/competitions
+  name: Календарь ISF
+  sports: [streetlifting]
+  kind: web
+  local_ai: false
+- url: https://wsf-federation.ru/
+  name: Федерация WSF
+  sports: [streetlifting]
+  kind: web
+  local_ai: false
+- url: https://armpodolsk.ru/
+  name: Федерация армрестлинга Подольска
+  sports: [armwrestling]
+  kind: web
+  local_ai: false

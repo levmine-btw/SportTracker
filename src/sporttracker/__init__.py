@@ -1,0 +1,1 @@
+"""Local sports competition tracker."""

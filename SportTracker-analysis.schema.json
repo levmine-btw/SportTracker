@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SportTracker analysis result",
+  "description": "Facts proposed by an analyzer for independent validation by SportTracker.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "result", "events", "review_reasons"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "result": { "enum": ["events", "no_event", "needs_review"] },
+    "events": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/event" }
+    },
+    "review_reasons": { "$ref": "#/$defs/nullableStringList" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "result": { "const": "events" } } },
+      "then": { "properties": { "events": { "minItems": 1 } } }
+    },
+    {
+      "if": { "properties": { "result": { "const": "no_event" } } },
+      "then": { "properties": { "events": { "maxItems": 0 }, "review_reasons": { "type": "null" } } }
+    },
+    {
+      "if": { "properties": { "result": { "const": "needs_review" } } },
+      "then": { "properties": { "review_reasons": { "type": "array", "minItems": 1 } } }
+    }
+  ],
+  "$defs": {
+    "nullableText": { "type": ["string", "null"], "minLength": 1 },
+    "nullableStringList": {
+      "type": ["array", "null"],
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "publicLink": { "type": "string", "pattern": "^https?://[^\\s]+$", "format": "uri" },
+    "nullableLink": { "anyOf": [{ "$ref": "#/$defs/publicLink" }, { "type": "null" }] },
+    "eventTime": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["date", "time", "timezone", "as_published"],
+      "properties": {
+        "date": { "type": ["string", "null"], "format": "date" },
+        "time": { "type": ["string", "null"], "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9](?::[0-5][0-9])?$" },
+        "timezone": { "$ref": "#/$defs/nullableText", "description": "IANA time zone, when supported by the source." },
+        "as_published": { "type": "string", "minLength": 1 }
+      }
+    },
+    "venue": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["region", "locality", "address", "name"],
+      "properties": {
+        "region": { "$ref": "#/$defs/nullableText" },
+        "locality": { "$ref": "#/$defs/nullableText" },
+        "address": { "$ref": "#/$defs/nullableText" },
+        "name": { "$ref": "#/$defs/nullableText" }
+      }
+    },
+    "discipline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["discipline_id", "label", "hand", "division", "format"],
+      "properties": {
+        "discipline_id": { "$ref": "#/$defs/nullableText", "description": "Identifier from the sport configuration, if known." },
+        "label": { "type": "string", "minLength": 1 },
+        "hand": { "enum": ["left", "right", "both", null] },
+        "division": { "$ref": "#/$defs/nullableText" },
+        "format": { "$ref": "#/$defs/nullableText" }
+      }
+    },
+    "admission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["weight_classes", "age_classes", "participant_sexes", "sport_rank", "allows_no_rank", "territorial_restriction", "residency_requirement", "federation_membership", "club_affiliation", "university_affiliation", "required_documents", "medical_requirements", "out_of_competition", "other_conditions", "division"],
+      "properties": {
+        "weight_classes": { "$ref": "#/$defs/nullableStringList" },
+        "age_classes": { "$ref": "#/$defs/nullableStringList" },
+        "participant_sexes": { "$ref": "#/$defs/nullableStringList" },
+        "sport_rank": { "$ref": "#/$defs/nullableText" },
+        "allows_no_rank": { "type": ["boolean", "null"] },
+        "territorial_restriction": { "$ref": "#/$defs/nullableText" },
+        "residency_requirement": { "$ref": "#/$defs/nullableText" },
+        "federation_membership": { "$ref": "#/$defs/nullableText" },
+        "club_affiliation": { "$ref": "#/$defs/nullableText" },
+        "university_affiliation": { "$ref": "#/$defs/nullableText" },
+        "required_documents": { "$ref": "#/$defs/nullableStringList" },
+        "medical_requirements": { "$ref": "#/$defs/nullableStringList" },
+        "out_of_competition": { "$ref": "#/$defs/nullableText" },
+        "other_conditions": { "$ref": "#/$defs/nullableStringList" },
+        "division": { "$ref": "#/$defs/nullableText" }
+      }
+    },
+    "entryFee": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["amount_minor", "currency", "condition", "as_published"],
+      "properties": {
+        "amount_minor": { "type": ["integer", "null"], "minimum": 0 },
+        "currency": { "type": ["string", "null"], "pattern": "^[A-Z]{3}$" },
+        "condition": { "$ref": "#/$defs/nullableText" },
+        "as_published": { "type": "string", "minLength": 1 }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "document_id", "fragment_id", "page", "quote"],
+      "properties": {
+        "field": { "type": "string", "pattern": "^/(?:[^~/]|~[01])+(?:/(?:[^~/]|~[01])+)*$", "description": "JSON Pointer relative to the event object." },
+        "document_id": { "type": "string", "minLength": 1 },
+        "fragment_id": { "type": "string", "minLength": 1 },
+        "page": { "type": ["integer", "null"], "minimum": 1 },
+        "quote": { "type": "string", "minLength": 1, "maxLength": 500 }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title", "sport_id", "event_type", "level", "disciplines", "organizer", "federation",
+        "starts", "ends", "weigh_in", "venue", "admission", "fees", "registration_deadline",
+        "registration_url", "regulations_url", "organizer_contacts", "source_urls", "status",
+        "registration_status", "proposed_eligibility", "eligibility_reason", "evidence"
+      ],
+      "properties": {
+        "title": { "$ref": "#/$defs/nullableText" },
+        "sport_id": { "$ref": "#/$defs/nullableText" },
+        "event_type": { "$ref": "#/$defs/nullableText" },
+        "level": { "$ref": "#/$defs/nullableText" },
+        "disciplines": { "type": ["array", "null"], "items": { "$ref": "#/$defs/discipline" } },
+        "organizer": { "$ref": "#/$defs/nullableText" },
+        "federation": { "$ref": "#/$defs/nullableText" },
+        "starts": { "$ref": "#/$defs/eventTime" },
+        "ends": { "$ref": "#/$defs/eventTime" },
+        "weigh_in": { "$ref": "#/$defs/eventTime" },
+        "venue": { "$ref": "#/$defs/venue" },
+        "admission": {
+          "type": ["array", "null"],
+          "items": { "$ref": "#/$defs/admission" },
+          "description": "General and division-specific terms are represented separately."
+        },
+        "fees": { "type": ["array", "null"], "items": { "$ref": "#/$defs/entryFee" } },
+        "registration_deadline": { "$ref": "#/$defs/eventTime" },
+        "registration_url": { "$ref": "#/$defs/nullableLink" },
+        "regulations_url": { "$ref": "#/$defs/nullableLink" },
+        "organizer_contacts": { "$ref": "#/$defs/nullableStringList" },
+        "source_urls": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/publicLink" } },
+        "status": { "enum": ["announced", "confirmed", "postponed", "cancelled", "held", null] },
+        "registration_status": { "enum": ["not_open", "open", "closed", "waitlist", null] },
+        "proposed_eligibility": { "enum": ["eligible", "possibly_eligible", "ineligible", null] },
+        "eligibility_reason": { "$ref": "#/$defs/nullableText" },
+        "evidence": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/evidence" } }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+id: armwrestling
+label: Армрестлинг
+aliases: [армрестлинг, армрестлинга, армрестлингу, армрестлингом, армспорт, армспорта, армспорту, рукоборье, armwrestling, армфайт, armfight, борьба на руках]
+disciplines:
+  left: левая рука
+  right: правая рука
+  armfight: армфайт
+federations: [Федерация армрестлинга России]
+profile:
+  has_rank: false
