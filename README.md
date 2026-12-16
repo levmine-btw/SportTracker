@@ -4,8 +4,6 @@
 
 ## Быстрый запуск
 
-Текущая рабочая папка — `C:\Users\levmine\Documents\programming\projects\SportTracker`. В ней уже подготовлена `.venv` на Python 3.15.1 и SQLite 3.53.4. Системный Python может использовать другую SQLite.
-
 ```powershell
 Set-Location -LiteralPath 'C:\Users\levmine\Documents\programming\projects\SportTracker'
 .\.venv\Scripts\python.exe -m sporttracker init
